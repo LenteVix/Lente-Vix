@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lente Vix - Suas fotografias exclusivas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+            height: 500px;
+        }
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .photo-card {
+            transition: all 0.3s ease;
+        }
+        .price-tag {
+            background-color: rgba(0,0,0,0.7);
+            color: white;
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        .pix-qrcode {
+            max-width: 200px;
+            margin: 0 auto;
+        }
+        .watermark-container {
+            position: relative;
+            overflow: hidden;
+        }
+        .watermark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            opacity: 0.3;
+            pointer-events: none;
+            transform: rotate(-30deg);
+        }
+        .watermark-text {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+            padding: 10px;
+            white-space: nowrap;
+        }
+        .gallery-tab {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .gallery-tab.active {
+            border-color: #3b82f6;
+            background-color: #3b82f6;
+            color: white;
+        }
+        .gallery-tab:hover:not(.active) {
+            background-color: #e5e7eb;
+        }
+        .terms-content {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .pix-key {
+            background-color: #f3f4f6;
+            border: 1px dashed #d1d5db;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .copy-button {
+            cursor: pointer;
+        }
+        .copy-button:hover {
+            color: #3b82f6;
+        }
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .cart-modal.active {
+            display: flex;
+        }
+        .photo-preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .photo-preview-modal.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-blue-600">Lente Vix</a>
+            <div class="hidden md:flex space-x-8">
+                <a href="#inicio" class="font-medium hover:text-blue-600 transition">Início</a>
+                <a href="#galerias" class="font-medium hover:text-blue-600 transition">Galerias</a>
+                <a href="#sobre" class="font-medium hover:text-blue-600 transition">Sobre</a>
+                <a href="#contato" class="font-medium hover:text-blue-600 transition">Contato</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="#" class="relative" id="cart-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-blue-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">0</span>
+                </a>
+                <button class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Entrar</button>
+                <button class="md:hidden" id="mobile-menu-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white pb-4 px-4">
+            <a href="#inicio" class="block py-2 hover:text-blue-600">Início</a>
+            <a href="#galerias" class="block py-2 hover:text-blue-600">Galerias</a>
+            <a href="#sobre" class="block py-2 hover:text-blue-600">Sobre</a>
+            <a href="#contato" class="block py-2 hover:text-blue-600">Contato</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero-section flex items-center justify-center">
+        <div class="text-center text-white px-4">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">Fotografias exclusivas de Vitória</h1>
+            <p class="text-xl md:text-2xl mb-8">Imagens únicas capturadas com paixão e técnica. Cada foto por apenas R$ 4,90.</p>
+            <a href="#galerias" class="bg-white text-blue-600 px-6 py-3 rounded-full font-bold text-lg hover:bg-gray-100 transition">Ver galerias</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Por que escolher nossas fotos?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-6 rounded-lg">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Alta Qualidade</h3>
+                    <p class="text-gray-600">Todas as fotos são capturadas em alta resolução, perfeitas para impressão ou uso digital.</p>
+                </div>
+                <div class="text-center p-6 rounded-lg">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Preço Acessível</h3>
+                    <p class="text-gray-600">Cada foto por apenas R$ 4,90, com pagamento rápido e seguro via PIX.</p>
+                </div>
+                <div class="text-center p-6 rounded-lg">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Sem Marca D'água</h3>
+                    <p class="text-gray-600">Após a compra, receba suas fotos por e-mail em minutos, sem marca d'água e prontas para uso.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="galerias" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">Nossas Galerias</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Explore nossas coleções de fotografias exclusivas organizadas por cenários e datas. Cada imagem por apenas R$ 4,90. Após a compra, você receberá as fotos sem marca d'água.</p>
+            
+            <!-- Gallery Categories -->
+            <div class="mb-8">
+                <h3 class="text-xl font-semibold mb-4">Escolha um cenário:</h3>
+                <div class="flex flex-wrap gap-3">
+                    <div class="gallery-tab active px-4 py-2 rounded-full border-2 border-gray-200" data-category="praia">Praia</div>
+                    <div class="gallery-tab px-4 py-2 rounded-full border-2 border-gray-200" data-category="calcadao">Calçadão</div>
+                    <div class="gallery-tab px-4 py-2 rounded-full border-2 border-gray-200" data-category="parque">Parque</div>
+                    <div class="gallery-tab px-4 py-2 rounded-full border-2 border-gray-200" data-category="eventos">Eventos</div>
+                </div>
+            </div>
+
+            <!-- Gallery Dates -->
+            <div class="mb-8 gallery-dates">
+                <!-- Praia Dates -->
+                <div class="dates-container" id="praia-dates">
+                    <h3 class="text-lg font-medium mb-4">Selecione a data:</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="gallery-date-tab active px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-06-15">15/06/2023</div>
+                        <div class="gallery-date-tab px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-07-20">20/07/2023</div>
+                        <div class="gallery-date-tab px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-08-10">10/08/2023</div>
+                    </div>
+                </div>
+                
+                <!-- Calçadão Dates -->
+                <div class="dates-container hidden" id="calcadao-dates">
+                    <h3 class="text-lg font-medium mb-4">Selecione a data:</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="gallery-date-tab active px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-05-22">22/05/2023</div>
+                        <div class="gallery-date-tab px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-06-30">30/06/2023</div>
+                    </div>
+                </div>
+                
+                <!-- Parque Dates -->
+                <div class="dates-container hidden" id="parque-dates">
+                    <h3 class="text-lg font-medium mb-4">Selecione a data:</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="gallery-date-tab active px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-07-05">05/07/2023</div>
+                        <div class="gallery-date-tab px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-08-15">15/08/2023</div>
+                    </div>
+                </div>
+                
+                <!-- Eventos Dates -->
+                <div class="dates-container hidden" id="eventos-dates">
+                    <h3 class="text-lg font-medium mb-4">Selecione a data:</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="gallery-date-tab active px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-06-10">10/06/2023 - Festival</div>
+                        <div class="gallery-date-tab px-3 py-1 rounded-full border-2 border-gray-200 text-sm" data-date="2023-07-15">15/07/2023 - Concerto</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gallery Photos Container -->
+            <div class="gallery-photos">
+                <!-- Praia 15/06/2023 -->
+                <div class="photos-container" id="praia-2023-06-15">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        <!-- Photo 1 -->
+                        <div class="photo-card bg-white rounded-lg overflow-hidden shadow-md relative">
+                            <div class="relative h-64 overflow-hidden watermark-container">
+                                <svg class="w-full h-full text-gray-300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 800 600">
+                                    <rect width="800" height="600" fill="#f3f4f6"></rect>
+                                    <path d="M480,140 Q600,180 650,280 T800,380 V600 H0 V350 Q100,300 250,340 T480,140" fill="#60a5fa"></path>
+                                    <circle cx="650" cy="100" r="50" fill="#f59e0b"></circle>
+                                </svg>
+                                <div class="watermark">
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                </div>
+                                <span class="price-tag font-medium">R$ 4,90</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-semibold text-lg mb-1">Pôr do Sol na Praia</h3>
+                                <p class="text-gray-600 text-sm mb-3">Praia da Costa - 15/06/2023</p>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="text-sm ml-1">4.8</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="view-photo bg-gray-200 text-gray-700 px-2 py-1 rounded-md text-sm hover:bg-gray-300 transition" data-id="praia-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </button>
+                                        <button class="add-to-cart bg-blue-600 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-700 transition" data-id="praia-1" data-price="4.90" data-name="Pôr do Sol na Praia">Adicionar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Photo 2 -->
+                        <div class="photo-card bg-white rounded-lg overflow-hidden shadow-md relative">
+                            <div class="relative h-64 overflow-hidden watermark-container">
+                                <svg class="w-full h-full text-gray-300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 800 600">
+                                    <rect width="800" height="600" fill="#f3f4f6"></rect>
+                                    <path d="M0,150 Q200,50 400,150 T800,300 V600 H0 V150" fill="#34d399"></path>
+                                    <path d="M0,450 Q200,400 400,450 T800,500 V600 H0 V450" fill="#047857"></path>
+                                </svg>
+                                <div class="watermark">
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                </div>
+                                <span class="price-tag font-medium">R$ 4,90</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-semibold text-lg mb-1">Ondas da Manhã</h3>
+                                <p class="text-gray-600 text-sm mb-3">Praia da Costa - 15/06/2023</p>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="text-sm ml-1">4.7</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="view-photo bg-gray-200 text-gray-700 px-2 py-1 rounded-md text-sm hover:bg-gray-300 transition" data-id="praia-2">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </button>
+                                        <button class="add-to-cart bg-blue-600 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-700 transition" data-id="praia-2" data-price="4.90" data-name="Ondas da Manhã">Adicionar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Photo 3 -->
+                        <div class="photo-card bg-white rounded-lg overflow-hidden shadow-md relative">
+                            <div class="relative h-64 overflow-hidden watermark-container">
+                                <svg class="w-full h-full text-gray-300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 800 600">
+                                    <rect width="800" height="600" fill="#f3f4f6"></rect>
+                                    <path d="M0,400 C200,300 400,450 600,350 L800,450 L800,600 L0,600 Z" fill="#fca5a5"></path>
+                                    <path d="M0,450 C200,500 400,400 600,500 L800,450 L800,600 L0,600 Z" fill="#f87171"></path>
+                                </svg>
+                                <div class="watermark">
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                </div>
+                                <span class="price-tag font-medium">R$ 4,90</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-semibold text-lg mb-1">Família na Praia</h3>
+                                <p class="text-gray-600 text-sm mb-3">Praia da Costa - 15/06/2023</p>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="text-sm ml-1">4.9</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="view-photo bg-gray-200 text-gray-700 px-2 py-1 rounded-md text-sm hover:bg-gray-300 transition" data-id="praia-3">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </button>
+                                        <button class="add-to-cart bg-blue-600 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-700 transition" data-id="praia-3" data-price="4.90" data-name="Família na Praia">Adicionar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Photo 4 -->
+                        <div class="photo-card bg-white rounded-lg overflow-hidden shadow-md relative">
+                            <div class="relative h-64 overflow-hidden watermark-container">
+                                <svg class="w-full h-full text-gray-300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 800 600">
+                                    <rect width="800" height="600" fill="#f3f4f6"></rect>
+                                    <path d="M0,200 Q200,100 400,200 T800,300 V600 H0 V200" fill="#93c5fd"></path>
+                                    <circle cx="200" cy="150" r="80" fill="#dbeafe"></circle>
+                                </svg>
+                                <div class="watermark">
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                    <span class="watermark-text">Lente Vix</span>
+                                </div>
+                                <span class="price-tag font-medium">R$ 4,90</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-semibold text-lg mb-1">Vista do Mar</h3>
+                                <p class="text-gray-600 text-sm mb-3">Praia da Costa - 15/06/2023</p>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="text-sm ml-1">4.6</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="view-photo bg-gray-200 text-gray-700 px-2 py-1 rounded-md text-sm hover:bg-gray-300 transition" data-id="praia-4">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                        </button>
+                                        <button class="add-to-cart bg-blue-600 text-white px-3 py-1 rounded-md text-sm hover:bg-blue-700 transition" data-id="praia-4" data-price="4.90" data-name="Vista do Mar">Adicionar</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Praia 20/07/2023 -->
+                <div class="photos-container hidden" id="praia-2023-07-20">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+                
+                <!-- Praia 10/08/2023 -->
+                <div class="photos-container hidden" id="praia-2023-08-10">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+                
+                <!-- Calçadão 22/05/2023 -->
+                <div class="photos-container hidden" id="calcadao-2023-05-22">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+                
+                <!-- Calçadão 30/06/2023 -->
+                <div class="photos-container hidden" id="calcadao-2023-06-30">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+                
+                <!-- Parque 05/07/2023 -->
+                <div class="photos-container hidden" id="parque-2023-07-05">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+                
+                <!-- Parque 15/08/2023 -->
+                <div class="photos-container hidden" id="parque-2023-08-15">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+                
+                <!-- Eventos 10/06/2023 -->
+                <div class="photos-container hidden" id="eventos-2023-06-10">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+                
+                <!-- Eventos 15/07/2023 -->
+                <div class="photos-container hidden" id="eventos-2023-07-15">
+                    <!-- Conteúdo similar ao anterior, mas com fotos diferentes -->
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <button class="bg-blue-600 text-white px-6 py-3 rounded-md font-medium hover:bg-blue-700 transition">Ver mais fotos</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Como funciona</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-blue-600 font-bold text-xl">1</span>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Escolha suas fotos</h3>
+                    <p class="text-gray-600">Navegue pela galeria e adicione ao carrinho as fotos que deseja comprar.</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-blue-600 font-bold text-xl">2</span>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Pague via PIX</h3>
+                    <p class="text-gray-600">Faça o pagamento rápido e seguro utilizando o QR Code PIX gerado.</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-blue-600 font-bold text-xl">3</span>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Envie o comprovante</h3>
+                    <p class="text-gray-600">Após o pagamento, envie o comprovante para o email indicado.</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-blue-600 font-bold text-xl">4</span>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Receba sem marca d'água</h3>
+                    <p class="text-gray-600">Receba suas fotos em alta resolução sem marca d'água por e-mail.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="sobre" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
+                    <div class="rounded-lg overflow-hidden shadow-lg h-80 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-32 w-32 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="md:w-1/2">
+                    <h2 class="text-3xl font-bold mb-4">Sobre o Lente Vix</h2>
+                    <p class="text-gray-600 mb-4">Somos um grupo de fotógrafos apaixonados por capturar momentos únicos em Vitória e transformá-los em arte. Nosso objetivo é compartilhar nossa visão da cidade através das nossas lentes.</p>
+                    <p class="text-gray-600 mb-6">Com anos de experiência em fotografia, buscamos sempre o ângulo perfeito, a luz ideal e o momento exato para criar imagens que transmitam emoções e contem histórias sobre nossa bela cidade.</p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="bg-white p-4 rounded-lg shadow-md text-center flex-1">
+                            <h3 class="text-3xl font-bold text-blue-600">5+</h3>
+                            <p class="text-gray-600">Anos de experiência</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md text-center flex-1">
+                            <h3 class="text-3xl font-bold text-blue-600">1000+</h3>
+                            <p class="text-gray-600">Fotos vendidas</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-md text-center flex-1">
+                            <h3 class="text-3xl font-bold text-blue-600">100%</h3>
+                            <p class="text-gray-600">Satisfação</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contato" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Entre em contato</h2>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="md:w-1/2">
+                    <form class="bg-gray-50 p-6 rounded-lg shadow-md">
+                        <div class="mb-4">
+                            <label for="name" class="block text-gray-700 font-medium mb-2">Nome</label>
+                            <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="block text-gray-700 font-medium mb-2">Email</label>
+                            <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="mb-4">
+                            <label for="subject" class="block text-gray-700 font-medium mb-2">Assunto</label>
+                            <input type="text" id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="message" class="block text-gray-700 font-medium mb-2">Mensagem</label>
+                            <textarea id="message" rows="5" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition">Enviar mensagem</button>
+                    </form>
+                </div>
+                <div class="md:w-1/2">
+                    <div class="bg-gray-50 p-6 rounded-lg shadow-md h-full">
+                        <h3 class="text-xl font-semibold mb-4">Informações de contato</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600 mr-3 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <div>
+                                    <h4 class="font-medium">Endereço</h4>
+                                    <p class="text-gray-600">Av. Nossa Senhora da Penha, 1800, Vitória - ES</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600 mr-3 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                                <div>
+                                    <h4 class="font-medium">Email</h4>
+                                    <p class="text-gray-600">contato@lentevix.com.br</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600 mr-3 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                </svg>
+                                <div>
+                                    <h4 class="font-medium">Telefone</h4>
+                                    <p class="text-gray-600">(27) 99999-9999</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-8">
+                            <h3 class="text-xl font-semibold mb-4">Siga-nos</h3>
+                            <div class="flex space-x-4">
+                                <a href="#" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+                                        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951z"/>
+                                    </svg>
+                                </a>
+                                <a href="#" class="bg-blue-400 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-twitter" viewBox="0 0 16 16">
+                                        <path d="M5.026 15c6.038 0 9.341-5.003 9.341-9.334 0-.14 0-.282-.006-.422A6.685 6.685 0 0 0 16 3.542a6.658 6.658 0 0 1-1.889.518 3.301 3.301 0 0 0 1.447-1.817 6.533 6.533 0 0 1-2.087.793A3.286 3.286 0 0 0 7.875 6.03a9.325 9.325 0 0 1-6.767-3.429 3.289 3.289 0 0 0 1.018 4.382A3.323 3.323 0 0 1 .64 6.575v.045a3.288 3.288 0 0 0 2.632 3.218 3.203 3.203 0 0 1-.865.115 3.23 3.23 0 0 1-.614-.057 3.283 3.283 0 0 0 3.067 2.277A6.588 6.588 0 0 1 .78 13.58a6.32 6.32 0 0 1-.78-.045A9.344 9.344 0 0 0 5.026 15z"/>
+                                    </svg>
+                                </a>
+                                <a href="#" class="bg-pink-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-pink-700 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-instagram" viewBox="0 0 16 16">
+                                        <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.917 3.917 0 0 0-1.417.923A3.927 3.927 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.916 3.916 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.926 3.926 0 0 0-.923-1.417A3.911 3.911 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0h.003zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.47 2.47 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.478 2.478 0 0 1-.92-.598 2.48 2.48 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233 0-2.136.008-2.388.046-3.231.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045v.002zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92zm-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217zm0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334z"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Lente Vix</h3>
+                    <p class="text-gray-400 mb-4">Fotografias exclusivas de Vitória, capturadas com paixão e técnica.</p>
+                    <p class="text-gray-400">© 2023 Lente Vix. Todos os direitos reservados.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Links rápidos</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#inicio" class="text-gray-400 hover:text-white transition">Início</a></li>
+                        <li><a href="#galerias" class="text-gray-400 hover:text-white transition">Galerias</a></li>
+                        <li><a href="#sobre" class="text-gray-400 hover:text-white transition">Sobre</a></li>
+                        <li><a href="#contato" class="text-gray-400 hover:text-white transition">Contato</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Categorias</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Praia</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Calçadão</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Parque</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Eventos</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Newsletter</h3>
+                    <p class="text-gray-400 mb-4">Inscreva-se para receber novidades sobre nossas fotos e promoções.</p>
+                    <form>
+                        <div class="flex">
+                            <input type="email" placeholder="Seu email" class="px-4 py-2 w-full rounded-l-md focus:outline-none text-gray-800">
+                            <button type="submit" class="bg-blue-600 px-4 py-2 rounded-r-md hover:bg-blue-700 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div class="cart-modal" id="cart-modal">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Seu carrinho</h3>
+                    <button id="close-cart" class="text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="cart-items" class="space-y-4 mb-6">
+                    <!-- Cart items will be added here dynamically -->
+                    <p class="text-gray-500 text-center py-8">Seu carrinho está vazio</p>
+                </div>
+                <div class="border-t pt-4">
+                    <div class="flex justify-between font-semibold mb-6">
+                        <span>Total:</span>
+                        <span id="cart-total">R$ 0,00</span>
+                    </div>
+                    <button id="checkout-button" class="w-full bg-blue-600 text-white py-3 rounded-md hover:bg-blue-700 transition mb-4">Finalizar compra</button>
+                    <button id="continue-shopping" class="w-full bg-gray-200 text-gray-800 py-3 rounded-md hover:bg-gray-300 transition">Continuar comprando</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Preview Modal -->
+    <div class="photo-preview-modal" id="photo-preview-modal">
+        <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold" id="preview-title">Visualização da foto</h3>
+                    <button id="close-preview" class="text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="relative h-96 overflow-hidden watermark-container mb-6">
+                    <div id="preview-image" class="w-full h-full bg-gray-200"></div>
+                    <div class="watermark">
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                        <span class="watermark-text">Lente Vix</span>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-600 mb-1" id="preview-location">Local: Praia da Costa</p>
+                        <p class="text-gray-600" id="preview-date">Data: 15/06/2023</p>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-xl font-bold mr-4">R$ 4,90</span>
+                        <button id="preview-add-to-cart" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Adicionar ao carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="cart-modal" id="checkout-modal">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Finalizar compra</h3>
+                    <button id="close-checkout" class="text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-2">Resumo do pedido:</h4>
+                    <div id="checkout-items" class="space-y-2 mb-4 text-sm">
+                        <!-- Checkout items will be added here dynamically -->
+                    </div>
+                    <div class="flex justify-between font-semibold">
+                        <span>Total:</span>
+                        <span id="checkout-total">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-4">Pague com PIX:</h4>
+                    <div class="pix-qrcode bg-white p-4 rounded-lg border-2 border-gray-200 mb-4">
+                        <svg class="w-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Simplified QR Code SVG -->
+                            <rect x="0" y="0" width="200" height="200" fill="white"/>
+                            <rect x="50" y="50" width="100" height="100" fill="black"/>
+                            <rect x="60" y="60" width="80" height="80" fill="white"/>
+                            <rect x="70" y="70" width="60" height="60" fill="black"/>
+                            <rect x="80" y="80" width="40" height="40" fill="white"/>
+                        </svg>
+                    </div>
+                    <div class="mb-4">
+                        <h5 class="font-medium mb-2">Ou copie a chave PIX:</h5>
+                        <div class="flex">
+                            <div class="pix-key flex-1">contato@lentevix.com.br</div>
+                            <button class="copy-button ml-2 px-2" id="copy-pix">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-2">Após o pagamento:</h4>
+                    <p class="text-gray-600 text-sm mb-4">Envie o comprovante para <strong>contato@lentevix.com.br</strong> junto com seu pedido. Você receberá suas fotos sem marca d'água em até 24 horas.</p>
+                </div>
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-2">Termos e condições:</h4>
+                    <div class="terms-content text-sm text-gray-600 border border-gray-200 rounded-md p-4">
+                        <p class="mb-2">Ao finalizar sua compra, você concorda com os seguintes termos:</p>
+                        <ol class="list-decimal pl-5 space-y-1">
+                            <li>As fotos são para uso pessoal e não comercial.</li>
+                            <li>É proibida a revenda das imagens.</li>
+                            <li>O prazo para envio das fotos é de até 24 horas após a confirmação do pagamento.</li>
+                            <li>Não realizamos reembolsos após o envio das fotos.</li>
+                            <li>As fotos serão enviadas no formato JPG em alta resolução.</li>
+                        </ol>
+                    </div>
+                </div>
+                <button id="confirm-purchase" class="w-full bg-blue-600 text-white py-3 rounded-md hover:bg-blue-700 transition">Confirmar compra</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        
+        // Gallery Tab Switching
+        document.querySelectorAll('.gallery-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                document.querySelectorAll('.gallery-tab').forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all date containers
+                document.querySelectorAll('.dates-container').forEach(container => {
+                    container.classList.add('hidden');
+                });
+                
+                // Show the selected date container
+                const category = this.getAttribute('data-category');
+                document.getElementById(`${category}-dates`).classList.remove('hidden');
+                
+                // Show the first date's photos by default
+                const firstDateTab = document.querySelector(`#${category}-dates .gallery-date-tab`);
+                if (firstDateTab) {
+                    firstDateTab.click();
+                }
+            });
+        });
+        
+        // Date Tab Switching
+        document.querySelectorAll('.gallery-date-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Get the parent container (category)
+                const parentContainer = this.closest('.dates-container');
+                
+                // Remove active class from all date tabs in this category
+                parentContainer.querySelectorAll('.gallery-date-tab').forEach(t => t.classList.remove('active'));
+                
+                // Add active class to clicked date tab
+                this.classList.add('active');
+                
+                // Hide all photo containers
+                document.querySelectorAll('.photos-container').forEach(container => {
+                    container.classList.add('hidden');
+                });
+                
+                // Show the selected photos container
+                const category = parentContainer.id.split('-')[0];
+                const date = this.getAttribute('data-date');
+                document.getElementById(`${category}-${date}`).classList.remove('hidden');
+            });
+        });
+        
+        // Cart Functionality
+        const cart = {
+            items: [],
+            
+            addItem(id, name, price) {
+                // Check if item already exists in cart
+                const existingItem = this.items.find(item => item.id === id);
+                
+                if (existingItem) {
+                    alert('Este item já está no seu carrinho.');
+                    return;
+                }
+                
+                this.items.push({
+                    id,
+                    name,
+                    price: parseFloat(price)
+                });
+                
+                this.updateCartCount();
+                alert('Item adicionado ao carrinho!');
+            },
+            
+            removeItem(id) {
+                this.items = this.items.filter(item => item.id !== id);
+                this.updateCartUI();
+                this.updateCartCount();
+            },
+            
+            getTotal() {
+                return this.items.reduce((total, item) => total + item.price, 0);
+            },
+            
+            updateCartCount() {
+                document.getElementById('cart-count').textContent = this.items.length;
+            },
+            
+            updateCartUI() {
+                const cartItemsContainer = document.getElementById('cart-items');
+                const checkoutItemsContainer = document.getElementById('checkout-items');
+                
+                // Clear containers
+                cartItemsContainer.innerHTML = '';
+                if (checkoutItemsContainer) {
+                    checkoutItemsContainer.innerHTML = '';
+                }
+                
+                if (this.items.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">Seu carrinho está vazio</p>';
+                    return;
+                }
+                
+                // Add items to cart modal
+                this.items.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-md';
+                    itemElement.innerHTML = `
+                        <div>
+                            <h4 class="font-medium">${item.name}</h4>
+                            <p class="text-gray-600 text-sm">R$ ${item.price.toFixed(2)}</p>
+                        </div>
+                        <button class="remove-item text-red-500 hover:text-red-700" data-id="${item.id}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    `;
+                    cartItemsContainer.appendChild(itemElement);
+                    
+                    // Add event listener to remove button
+                    itemElement.querySelector('.remove-item').addEventListener('click', function() {
+                        cart.removeItem(this.getAttribute('data-id'));
+                    });
+                    
+                    // Add items to checkout modal if it exists
+                    if (checkoutItemsContainer) {
+                        const checkoutItem = document.createElement('div');
+                        checkoutItem.className = 'flex justify-between';
+                        checkoutItem.innerHTML = `
+                            <span>${item.name}</span>
+                            <span>R$ ${item.price.toFixed(2)}</span>
+                        `;
+                        checkoutItemsContainer.appendChild(checkoutItem);
+                    }
+                });
+                
+                // Update totals
+                document.getElementById('cart-total').textContent = `R$ ${this.getTotal().toFixed(2)}`;
+                
+                if (document.getElementById('checkout-total')) {
+                    document.getElementById('checkout-total').textContent = `R$ ${this.getTotal().toFixed(2)}`;
+                }
+            }
+        };
+        
+        // Add to Cart Button Click
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const name = this.getAttribute('data-name');
+                const price = this.getAttribute('data-price');
+                
+                cart.addItem(id, name, price);
+            });
+        });
+        
+        // Cart Modal Toggle
+        document.getElementById('cart-button').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('cart-modal').classList.add('active');
+            cart.updateCartUI();
+        });
+        
+        document.getElementById('close-cart').addEventListener('click', function() {
+            document.getElementById('cart-modal').classList.remove('active');
+        });
+        
+        document.getElementById('continue-shopping').addEventListener('click', function() {
+            document.getElementById('cart-modal').classList.remove('active');
+        });
+        
+        // Checkout Button Click
+        document.getElementById('checkout-button').addEventListener('click', function() {
+            if (cart.items.length === 0) {
+                alert('Seu carrinho está vazio.');
+                return;
+            }
+            
+            document.getElementById('cart-modal').classList.remove('active');
+            document.getElementById('checkout-modal').classList.add('active');
+            cart.updateCartUI();
+        });
+        
+        // Close Checkout Modal
+        document.getElementById('close-checkout').addEventListener('click', function() {
+            document.getElementById('checkout-modal').classList.remove('active');
+        });
+        
+        // Confirm Purchase Button
+        document.getElementById('confirm-purchase').addEventListener('click', function() {
+            alert('Compra confirmada! Por favor, envie o comprovante de pagamento para contato@lentevix.com.br');
+            document.getElementById('checkout-modal').classList.remove('active');
+            cart.items = [];
+            cart.updateCartCount();
+        });
+        
+        // Copy PIX Key
+        document.getElementById('copy-pix').addEventListener('click', function() {
+            const pixKey = document.querySelector('.pix-key').textContent;
+            navigator.clipboard.writeText(pixKey).then(() => {
+                alert('Chave PIX copiada para a área de transferência!');
+            });
+        });
+        
+        // Photo Preview
+        document.querySelectorAll('.view-photo').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const card = this.closest('.photo-card');
+                const title = card.querySelector('h3').textContent;
+                const location = card.querySelector('p').textContent.split(' - ')[0];
+                const date = card.querySelector('p').textContent.split(' - ')[1];
+                const svgImage = card.querySelector('svg').outerHTML;
+                
+                document.getElementById('preview-title').textContent = title;
+                document.getElementById('preview-location').textContent = `Local: ${location}`;
+                document.getElementById('preview-date').textContent = `Data: ${date}`;
+                document.getElementById('preview-image').innerHTML = svgImage;
+                
+                // Set the add to cart button data
+                const addButton = document.getElementById('preview-add-to-cart');
+                addButton.setAttribute('data-id', id);
+                addButton.setAttribute('data-name', title);
+                addButton.setAttribute('data-price', '4.90');
+                
+                document.getElementById('photo-preview-modal').classList.add('active');
+            });
+        });
+        
+        // Close Preview Modal
+        document.getElementById('close-preview').addEventListener('click', function() {
+            document.getElementById('photo-preview-modal').classList.remove('active');
+        });
+        
+        // Add to Cart from Preview
+        document.getElementById('preview-add-to-cart').addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const name = this.getAttribute('data-name');
+            const price = this.getAttribute('data-price');
+            
+            cart.addItem(id, name, price);
+            document.getElementById('photo-preview-modal').classList.remove('active');
+        });
+        
+        // Initialize the first gallery tab
+        document.querySelector('.gallery-tab').click();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96870a46b317c491',t:'MTc1NDA2OTE4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
